@@ -1,0 +1,41 @@
+/* A small reset keeps spacing predictable across browsers. */
+* {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+/* Change these placeholders in one place to update the site's style. */
+:root {
+  --color-text: #222222;
+  --color-background: #ffffff;
+  --color-accent: #356859;
+  --font-body: Arial, sans-serif;
+  --font-heading: Georgia, serif;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+h1,
+h2 {
+  font-family: var(--font-heading);
+  line-height: 1.2;
+}
+
+/* Reuse this class to keep content readable on wider screens. */
+.container {
+  margin-inline: auto;
+  max-width: 72rem;
+  padding-inline: 1rem;
+}
