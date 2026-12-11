@@ -1,41 +1,146 @@
-/* A small reset keeps spacing predictable across browsers. */
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
-body,
-h1,
-h2,
-p {
-  margin: 0;
-}
-
-/* Change these placeholders in one place to update the site's style. */
 :root {
-  --color-text: #222222;
-  --color-background: #ffffff;
-  --color-accent: #356859;
-  --font-body: Arial, sans-serif;
-  --font-heading: Georgia, serif;
+  --bg: #FDF8F4;
+  --surface: #FFFFFF;
+  --ink: #0A1F36;
+  --muted: #5C6675;
+  --rose: #DE7473;
+  --rose-light: #F6CFCF;
 }
 
+html { scroll-behavior: smooth; }
 body {
-  background: var(--color-background);
-  color: var(--color-text);
-  font-family: var(--font-body);
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Jost", system-ui, sans-serif;
   font-size: 1rem;
   line-height: 1.6;
 }
+a { color: inherit; }
+.container { width: min(100% - 3rem, 70rem); margin-inline: auto; }
 
-h1,
-h2 {
-  font-family: var(--font-heading);
-  line-height: 1.2;
+#site-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--rose-light);
+}
+.header-inner {
+  min-height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+.brand { display: inline-flex; align-items: center; gap: 0.9rem; text-decoration: none; }
+.brand-logo { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; }
+.brand-name { font: 600 1.25rem/1.1 "Cormorant Garamond", Georgia, serif; }
+.site-nav { display: flex; align-items: center; gap: 2rem; }
+.site-nav a {
+  position: relative;
+  padding-block: 0.35rem;
+  color: var(--ink);
+  font-weight: 500;
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+.site-nav a::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background: var(--rose);
+  content: "";
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 180ms ease;
+}
+.site-nav a:hover::after, .site-nav a:focus-visible::after { transform: scaleX(1); }
+
+.hero {
+  min-height: 580px;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: 3rem;
+  padding-block: 4rem;
+}
+.hero-copy { max-width: 34rem; }
+.eyebrow {
+  margin: 0 0 0.9rem;
+  color: var(--rose);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  line-height: 1.4;
+}
+h1, h2 { margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; line-height: 1.05; }
+h1 { max-width: 11ch; font-size: clamp(2rem, 4.5vw, 2.75rem); }
+.hero-text { max-width: 31rem; margin: 1.1rem 0 0; color: var(--muted); font-size: 1rem; }
+.hero-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 0.9rem; margin-top: 1.8rem; }
+.button {
+  display: inline-block;
+  padding: 0.78rem 1.4rem;
+  border: 1px solid var(--ink);
+  border-radius: 7px;
+  background: var(--ink);
+  color: var(--surface);
+  font-weight: 500;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: background 160ms ease, color 160ms ease;
+}
+.button:hover { background: transparent; color: var(--ink); }
+.text-link { color: var(--rose); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.text-link:hover { color: var(--ink); }
+.hero-art { display: grid; place-items: center; }
+.logo-ring {
+  width: min(100%, 390px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  border: 1px solid var(--rose);
+  border-radius: 50%;
+  outline: 1px solid var(--rose-light);
+  outline-offset: 8px;
+  background: var(--surface);
+}
+.logo-ring img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+
+.content-section {
+  padding-block: 4rem;
+  border-top: 1px solid var(--rose-light);
+  scroll-margin-top: 1.5rem;
+}
+.content-section h2 { font-size: clamp(1.6rem, 3vw, 2rem); }
+.section-intro { max-width: 42rem; margin: 0.8rem 0 0; color: var(--muted); font-size: 1rem; }
+#product-grid { min-height: 1px; }
+.content-section .text-link { display: inline-block; margin-top: 1.2rem; }
+.contact-detail { display: flex; flex-wrap: wrap; gap: 1.5rem; margin: 1.25rem 0 0; color: var(--muted); }
+.contact-detail span:empty { display: none; }
+
+#site-footer { background: var(--ink); color: var(--surface); }
+.footer-inner { min-height: 105px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.5rem; }
+.footer-inner p { margin: 0; color: #F6CFCF; font-size: 0.9rem; }
+.footer-name { color: var(--surface) !important; font: 600 1.25rem/1.1 "Cormorant Garamond", Georgia, serif !important; }
+
+@media (max-width: 767px) {
+  .container { width: min(100% - 2rem, 70rem); }
+  .header-inner { min-height: auto; flex-direction: column; align-items: stretch; gap: 0; padding-block: 0.8rem 0.65rem; }
+  .brand { gap: 0.7rem; }
+  .brand-logo { width: 48px; height: 48px; }
+  .brand-name { font-size: clamp(1.1rem, 4vw, 1.25rem); }
+  .site-nav { justify-content: space-between; gap: 1rem; padding: 0.55rem 0 0 3.65rem; }
+  .hero { min-height: auto; grid-template-columns: 1fr; gap: 2.8rem; padding-block: 3.2rem 4rem; }
+  .hero-art { grid-row: 1; }
+  .logo-ring { width: min(76vw, 310px); }
+  .content-section { padding-block: 3rem; }
+  .footer-inner { align-items: flex-start; flex-direction: column; justify-content: center; gap: 0.35rem; }
 }
 
-/* Reuse this class to keep content readable on wider screens. */
-.container {
-  margin-inline: auto;
-  max-width: 72rem;
-  padding-inline: 1rem;
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
 }

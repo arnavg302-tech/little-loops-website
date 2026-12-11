@@ -3,34 +3,74 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Shop</title>
+  <meta name="description" content="Thoughtfully handmade crochet pieces from At Little Loops By K.">
+  <title>At Little Loops By K</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <!-- The header will hold the shop's name and, later, its navigation. -->
   <header id="site-header">
-    <h1>My Shop</h1>
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="At Little Loops By K home">
+        <img class="brand-logo" src="images/logo.jpg" alt="At Little Loops By K logo">
+        <span class="brand-name">At Little Loops By K</span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="#products">Shop</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
   </header>
 
-  <main>
-    <section id="products">
-      <h2>Products</h2>
+  <main id="top">
+    <section class="hero container" aria-labelledby="hero-heading">
+      <div class="hero-copy">
+        <p class="eyebrow">HANDMADE WITH LOVE</p>
+        <h1 id="hero-heading"></h1>
+        <p class="hero-text"></p>
+        <div class="hero-actions">
+          <a class="button" href="#products">See the collection</a>
+          <a class="text-link whatsapp-link" href="#contact">or message us on WhatsApp</a>
+        </div>
+      </div>
+      <div class="hero-art">
+        <!-- This image can later be replaced with a photo of a crochet piece. -->
+        <div class="logo-ring"><img src="images/logo.jpg" alt="At Little Loops By K handmade with love"></div>
+      </div>
     </section>
 
-    <section id="about">
-      <h2>About</h2>
+    <section id="products" class="content-section container">
+      <p class="eyebrow">THE COLLECTION</p>
+      <h2>Made to be treasured</h2>
+      <p class="section-intro">Explore handmade crochet pieces, thoughtfully made one stitch at a time.</p>
+      <div id="product-grid" aria-live="polite"></div>
     </section>
 
-    <section id="contact">
-      <h2>Contact</h2>
+    <section id="about" class="content-section container">
+      <p class="eyebrow">OUR STORY</p>
+      <h2>A little care in every loop</h2>
+      <p class="section-intro">At Little Loops By K is a small crochet business creating considered, handmade pieces with care. Each one is made slowly by hand, bringing warmth and a personal touch to everyday moments.</p>
+    </section>
+
+    <section id="contact" class="content-section container">
+      <p class="eyebrow">GET IN TOUCH</p>
+      <h2>We’d love to hear from you</h2>
+      <p class="section-intro">Have a question or an idea in mind? Send a message and let’s talk about something made just for you.</p>
+      <a class="text-link whatsapp-link" href="#contact">Message us on WhatsApp</a>
+      <p class="contact-detail"><span class="contact-address"></span><span class="contact-hours"></span></p>
     </section>
   </main>
 
   <footer id="site-footer">
-    <h2>Footer</h2>
+    <div class="container footer-inner">
+      <p class="footer-name"></p>
+      <p>Handmade with care · <span id="footer-year"></span></p>
+    </div>
   </footer>
 
-  <!-- Load settings before the script that uses them. -->
   <script src="js/config.js"></script>
   <script src="js/main.js"></script>
 </body>
