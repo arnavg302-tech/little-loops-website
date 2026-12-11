@@ -46,21 +46,24 @@
       <p class="eyebrow">THE COLLECTION</p>
       <h2>Made to be treasured</h2>
       <p class="section-intro">Explore handmade crochet pieces, thoughtfully made one stitch at a time.</p>
+      <div class="catalogue-tools">
+        <div id="category-filters" class="category-filters" aria-label="Filter products by category"></div>
+        <label class="search-label">Search the collection <input id="product-search" type="search" placeholder="Search products"></label>
+      </div>
       <div id="product-grid" aria-live="polite"></div>
     </section>
 
     <section id="about" class="content-section container">
       <p class="eyebrow">OUR STORY</p>
       <h2>A little care in every loop</h2>
-      <p class="section-intro">At Little Loops By K is a small crochet business creating considered, handmade pieces with care. Each one is made slowly by hand, bringing warmth and a personal touch to everyday moments.</p>
+      <div id="about-copy" class="section-intro"></div>
     </section>
 
     <section id="contact" class="content-section container">
       <p class="eyebrow">GET IN TOUCH</p>
       <h2>We’d love to hear from you</h2>
       <p class="section-intro">Have a question or an idea in mind? Send a message and let’s talk about something made just for you.</p>
-      <a class="text-link whatsapp-link" href="#contact">Message us on WhatsApp</a>
-      <p class="contact-detail"><span class="contact-address"></span><span class="contact-hours"></span></p>
+      <div id="contact-details" class="contact-detail"></div>
     </section>
   </main>
 
@@ -72,6 +75,7 @@
   </footer>
 
   <script src="js/config.js"></script>
+  <script src="js/sheets.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

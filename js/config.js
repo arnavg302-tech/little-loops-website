@@ -3,9 +3,12 @@ const CONFIG = {
   shopName: "At Little Loops By K", // The name shown in the page title and header.
   tagline: "Small comforts, made by hand.", // A brief phrase describing the shop.
   heroText: "Thoughtful crochet pieces, made slowly and carefully to bring a little warmth to your everyday.", // A short welcome for the home page.
-  phone: "", // Add a phone number customers can call.
-  whatsappNumber: "", // Add the WhatsApp number with country code; no plus sign or spaces.
-  address: "", // Add the shop's street address or location.
-  openingHours: "", // Add the days and times the shop is open.
-  googleSheetCsvUrl: "" // CSV link for shop data; leave empty until one is available.
+  phone: "8979754115", // Add a phone number customers can call.
+  whatsappNumber: "8979754115", // Add the WhatsApp number with country code; no plus sign or spaces.
+  delivery: "All India Delivery",
+  customOrders: "Custom orders are welcome! Please contact us for more information.",
+  instagram: "https://www.instagram.com/littleloopsbyk?avpt=ZDNlZDc0MzIxNw==",
+  aboutText: "At Little Loops By K is a small crochet business creating considered, handmade pieces with care. Each one is made slowly by hand, bringing warmth and a personal touch to everyday moments.",
+  googleSheetCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRDd-X0wFMj0pK-VdZGpTH8B6-MEqv4h96JHCkBEV-2dor6M2DKXQXM3NsPurnaTp11QvztjWbe8Mw-/pub?gid=0&single=true&output=csv", // Published CSV link for the products tab.
+  settingsSheetCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRDd-X0wFMj0pK-VdZGpTH8B6-MEqv4h96JHCkBEV-2dor6M2DKXQXM3NsPurnaTp11QvztjWbe8Mw-/pub?gid=1955638076&single=true&output=csv" // Published CSV link of the "settings" tab.
 };
