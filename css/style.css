@@ -17,6 +17,7 @@ body {
   font-family: "Jost", system-ui, sans-serif;
   font-size: 1rem;
   line-height: 1.6;
+  padding-bottom: 6rem;
 }
 a { color: inherit; }
 .container { width: min(100% - 3rem, 70rem); margin-inline: auto; }
@@ -126,12 +127,46 @@ h1 { max-width: 11ch; font-size: clamp(2rem, 4.5vw, 2.75rem); }
 .search-label input { width: 100%; padding: 0.65rem 0.8rem; border: 1px solid var(--rose-light); border-radius: 7px; background: var(--surface); color: var(--ink); font: inherit; }
 .product-card { overflow: hidden; border: 1px solid var(--rose-light); border-radius: 8px; background: var(--surface); }
 .product-image, .product-image-placeholder { display: grid; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.product-photo-button { position: relative; display: block; width: 100%; padding: 0; overflow: hidden; border: 0; background: var(--surface); cursor: pointer; }
+.product-photo-button:focus-visible, .product-name-button:focus-visible { outline: 2px solid var(--rose); outline-offset: -3px; }
+.product-photo-count { position: absolute; right: 0.65rem; bottom: 0.65rem; padding: 0.1rem 0.45rem; border: 1px solid var(--rose-light); border-radius: 5px; background: rgb(255 255 255 / 82%); color: var(--muted); font-size: 0.75rem; line-height: 1.5; }
 .product-image-placeholder { place-items: center; background: var(--rose-light); color: var(--ink); font: 600 4rem/1 "Cormorant Garamond", Georgia, serif; }
 .product-card-body { display: flex; min-height: 11rem; flex-direction: column; align-items: flex-start; padding: 1rem; }
 .product-card h3 { margin: 0; font: 600 1.3rem/1.15 "Cormorant Garamond", Georgia, serif; }
+.product-name-button { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .product-price { margin: 0.4rem 0; font-weight: 500; }
 .product-description { margin: 0 0 1rem; color: var(--muted); }
 .product-order { width: 100%; margin-top: auto; text-align: center; }
+button.product-order { cursor: pointer; font: inherit; font-weight: 500; }
+.single-product-order { display: inline-block; align-self: center; margin-top: 0.55rem; color: var(--rose); font-size: 0.85rem; text-underline-offset: 3px; }
+.single-product-order:hover { color: var(--ink); }
+.product-view-overlay { position: fixed; z-index: 39; inset: 0; background: rgb(10 20 32 / 62%); }
+.product-view { position: fixed; z-index: 40; inset: 0; overflow-y: auto; background: var(--surface); }
+.product-view[hidden], .product-view-overlay[hidden] { display: none; }
+.product-view-open { overflow: hidden; }
+.product-view-close { position: absolute; z-index: 2; top: max(0.7rem, env(safe-area-inset-top, 0px)); right: max(0.7rem, env(safe-area-inset-right, 0px)); display: grid; width: 2.7rem; height: 2.7rem; place-items: center; border: 1px solid var(--rose-light); border-radius: 50%; background: var(--surface); color: var(--ink); font: 400 1.8rem/1 "Jost", sans-serif; cursor: pointer; }
+.product-view-content { min-height: 100%; }
+.product-gallery { position: relative; }
+.product-gallery-main { position: relative; width: 100%; aspect-ratio: 1; overflow: hidden; background: var(--rose-light); }
+.product-gallery-main > img, .product-gallery-main > .product-image-placeholder { display: block; width: 100%; height: 100%; object-fit: cover; }
+.product-gallery-main > .product-image-placeholder { display: grid; }
+.gallery-arrow { position: absolute; top: 50%; display: grid; width: 2.6rem; height: 2.6rem; place-items: center; transform: translateY(-50%); border: 1px solid var(--rose-light); border-radius: 50%; background: rgb(255 255 255 / 88%); color: var(--ink); font: 400 2rem/1 "Jost", sans-serif; cursor: pointer; }
+.gallery-previous { left: 0.75rem; }
+.gallery-next { right: 0.75rem; }
+.product-gallery-dots { display: flex; justify-content: center; gap: 0.45rem; padding: 0.65rem 0 0; }
+.gallery-dot { width: 0.55rem; height: 0.55rem; padding: 0; border: 1px solid var(--muted); border-radius: 50%; background: transparent; cursor: pointer; }
+.gallery-dot[aria-current="true"] { border-color: var(--ink); background: var(--ink); }
+.product-thumbnails { display: flex; gap: 0.55rem; overflow-x: auto; padding: 0.7rem 1rem 0.2rem; }
+.product-thumbnail { flex: 0 0 4.25rem; width: 4.25rem; height: 4.25rem; padding: 0; overflow: hidden; border: 1px solid var(--rose-light); border-radius: 6px; background: var(--surface); cursor: pointer; }
+.product-thumbnail[aria-pressed="true"] { border: 2px solid var(--rose); }
+.product-thumbnail img, .product-thumbnail .product-image-placeholder { display: block; width: 100%; height: 100%; object-fit: cover; font-size: 2rem; }
+.product-view-details { padding: 1.25rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom, 0px)); }
+.product-view-category { margin: 0 0 0.5rem; color: var(--rose); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; }
+.product-view-details h2 { font-size: clamp(1.8rem, 6vw, 2.5rem); }
+.product-view-price { margin: 0.65rem 0 1rem; }
+.product-view-description { margin: 0 0 1.25rem; color: var(--muted); white-space: pre-line; }
+.product-view-details .product-order { display: block; }
+.product-view-details .single-product-order { display: block; text-align: center; }
 .product-message { margin-top: 1.5rem; color: var(--muted); }
 .content-section .text-link { display: inline-block; margin-top: 1.2rem; }
 .contact-detail { display: flex; flex-direction: column; align-items: flex-start; gap: 0.55rem; margin: 1.25rem 0 0; color: var(--muted); }
@@ -152,6 +187,49 @@ h1 { max-width: 11ch; font-size: clamp(2rem, 4.5vw, 2.75rem); }
 .footer-inner { min-height: 105px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.5rem; }
 .footer-inner p { margin: 0; color: #F6CFCF; font-size: 0.9rem; }
 .footer-name { color: var(--surface) !important; font: 600 1.25rem/1.1 "Cormorant Garamond", Georgia, serif !important; }
+
+.order-bar { position: fixed; z-index: 20; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem max(1rem, calc((100vw - 70rem) / 2)); padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); }
+.order-bar[hidden], .floating-chat[hidden], .order-overlay[hidden], .order-panel[hidden] { display: none; }
+.order-bar-summary { margin: 0; font-weight: 500; }
+.order-bar-button { flex: none; padding: 0.5rem 1rem; border: 1px solid var(--bg); border-radius: 7px; background: transparent; color: var(--bg); font: inherit; cursor: pointer; }
+.order-bar-button:hover { background: var(--bg); color: var(--ink); }
+.floating-chat { position: fixed; z-index: 15; right: 1.25rem; bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)); display: grid; width: 3.5rem; height: 3.5rem; place-items: center; border-radius: 50%; background: #1FA855; color: white; font-size: 0.85rem; font-weight: 500; text-decoration: none; }
+.floating-chat:hover { background: #188b46; }
+.order-overlay { position: fixed; z-index: 29; inset: 0; background: rgb(10 20 32 / 55%); }
+.order-panel { position: fixed; z-index: 30; right: 0; bottom: 0; left: 0; max-height: 90vh; overflow-y: auto; padding: 1.25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom, 0px)); border: 1px solid var(--rose-light); border-radius: 12px 12px 0 0; background: var(--bg); box-shadow: 0 -8px 28px rgb(10 31 54 / 12%); }
+.order-panel-open { overflow: hidden; }
+.order-panel-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--rose-light); padding-bottom: 0.8rem; }
+.order-panel-header h2 { font-size: 1.8rem; }
+.order-close { width: 2.5rem; height: 2.5rem; border: 0; background: transparent; color: var(--ink); font: 400 2rem/1 "Jost", sans-serif; cursor: pointer; }
+.order-items { display: grid; }
+.order-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.75rem; padding: 1rem 0; border-bottom: 1px solid var(--rose-light); }
+.order-item-detail h3 { margin: 0; font: 600 1.2rem/1.2 "Cormorant Garamond", Georgia, serif; }
+.order-item-detail p { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.85rem; }
+.quantity-controls { display: flex; align-items: center; gap: 0.45rem; }
+.quantity-button { width: 2rem; height: 2rem; border: 1px solid var(--rose-light); border-radius: 7px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.quantity-button:disabled { opacity: 0.45; cursor: default; }
+.quantity-value { min-width: 1.2rem; text-align: center; }
+.order-line-total { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
+.remove-order-item, .clear-order-link { padding: 0; border: 0; background: transparent; color: var(--rose); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.order-total { margin: 1rem 0; text-align: right; font-weight: 600; }
+.order-field { display: grid; gap: 0.3rem; margin-top: 0.75rem; font-size: 0.9rem; }
+.order-field input, .order-field textarea { width: 100%; padding: 0.65rem 0.75rem; border: 1px solid var(--rose-light); border-radius: 7px; background: var(--surface); color: var(--ink); font: inherit; }
+.order-field textarea { resize: vertical; }
+.delivery-note { margin: 0.8rem 0; color: var(--muted); font-size: 0.8rem; }
+.send-order-button { width: 100%; padding: 0.8rem 1rem; border: 1px solid #1FA855; border-radius: 7px; background: #1FA855; color: #fff; font: inherit; font-weight: 500; cursor: pointer; }
+.send-order-button:hover { background: #188b46; }
+.clear-order-line { display: flex; align-items: center; justify-content: center; gap: 0.45rem; margin-top: 0.9rem; font-size: 0.85rem; }
+.clear-confirm-text { color: var(--muted); }
+
+@media (min-width: 768px) {
+  .order-panel { top: 0; bottom: 0; left: auto; width: min(30rem, 90vw); max-height: none; padding: 1.5rem; border-radius: 0; }
+  .product-view { inset: 50% auto auto 50%; width: min(900px, calc(100vw - 3rem)); max-height: min(90vh, 760px); transform: translate(-50%, -50%); overflow: auto; border: 1px solid var(--rose-light); border-radius: 8px; }
+  .product-view-content { display: grid; min-height: 0; grid-template-columns: 1fr 1fr; align-items: start; }
+  .product-gallery { padding: 1.25rem; }
+  .product-gallery-main { border-radius: 6px; }
+  .product-thumbnails { padding-inline: 0; }
+  .product-view-details { align-self: center; padding: 3.5rem 2rem 2rem 1rem; }
+}
 
 @media (max-width: 767px) {
   .container { width: min(100% - 2rem, 70rem); }

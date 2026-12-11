@@ -105,23 +105,41 @@ function makePlaceholder(name) {
 function makeProductCard(product) {
   const card = document.createElement("article");
   card.className = "product-card";
-  const imageUrl = getImageUrl(product.image);
+  const images = product.images || [];
+  const imageUrl = images[0] || "";
+  const photoButton = document.createElement("button");
+  photoButton.type = "button";
+  photoButton.className = "product-photo-button";
+  photoButton.setAttribute("aria-label", `View ${product.name} details`);
   if (imageUrl) {
     const image = document.createElement("img");
     image.className = "product-image";
     image.src = imageUrl;
-    image.alt = product.name;
+    image.alt = "";
     image.loading = "lazy";
     image.addEventListener("error", () => image.replaceWith(makePlaceholder(product.name)), { once: true });
-    card.append(image);
+    photoButton.append(image);
   } else {
-    card.append(makePlaceholder(product.name));
+    photoButton.append(makePlaceholder(product.name));
   }
+  if (images.length > 1) {
+    const count = document.createElement("span");
+    count.className = "product-photo-count";
+    count.textContent = `1/${images.length}`;
+    photoButton.append(count);
+  }
+  photoButton.addEventListener("click", () => openProductView(product, photoButton));
+  card.append(photoButton);
 
   const body = document.createElement("div");
   body.className = "product-card-body";
   const name = document.createElement("h3");
-  name.textContent = product.name;
+  const nameButton = document.createElement("button");
+  nameButton.type = "button";
+  nameButton.className = "product-name-button";
+  nameButton.textContent = product.name;
+  nameButton.addEventListener("click", () => openProductView(product, nameButton));
+  name.append(nameButton);
   const price = document.createElement("p");
   price.className = "product-price";
   const numericPrice = Number(String(product.price || "").replace(/[₹,\s]/g, ""));
@@ -133,17 +151,190 @@ function makeProductCard(product) {
     description.textContent = product.description;
     body.append(description);
   }
-  const order = document.createElement("a");
+  const order = document.createElement("button");
+  order.type = "button";
   order.className = "button product-order";
-  order.textContent = "Order on WhatsApp";
-  order.href = makeWhatsAppUrl(`Hi ${CONFIG.shopName}, I'd like to order: ${product.name} (${price.textContent}). Is it available?`);
-  order.target = "_blank";
-  order.rel = "noopener noreferrer";
-  if (!order.href || order.href === window.location.href) order.hidden = true;
+  order.textContent = "Add to order";
+  order.addEventListener("click", () => {
+    if (!addToOrder(product)) return;
+    order.textContent = "Added ✓";
+    window.setTimeout(() => { order.textContent = "Add to order"; }, 1500);
+  });
   body.append(order);
+  const singleOrder = document.createElement("a");
+  singleOrder.className = "single-product-order";
+  singleOrder.textContent = "or order just this on WhatsApp";
+  singleOrder.href = makeWhatsAppUrl(`Hi ${CONFIG.shopName}, I'd like to order: ${product.name} (${price.textContent}). Is it available?`);
+  singleOrder.target = "_blank";
+  singleOrder.rel = "noopener noreferrer";
+  if (!singleOrder.href || singleOrder.href === window.location.href) singleOrder.hidden = true;
+  body.append(singleOrder);
   card.append(body);
   return card;
 }
+
+let productViewOpen = false;
+let productViewFocusReturn = null;
+let activeGalleryIndex = 0;
+
+function openProductView(product, trigger) {
+  const dialog = document.querySelector("#product-view");
+  const overlay = document.querySelector("#product-view-overlay");
+  const content = document.querySelector("#product-view-content");
+  const images = product.images || [];
+  activeGalleryIndex = 0;
+  productViewFocusReturn = trigger;
+  content.replaceChildren();
+
+  const gallery = document.createElement("div");
+  gallery.className = "product-gallery";
+  const mainPhoto = document.createElement("div");
+  mainPhoto.className = "product-gallery-main";
+  const mainImage = document.createElement("img");
+  const failedImages = new Set();
+  mainImage.alt = `${product.name}, photo 1 of ${images.length || 1}`;
+  mainImage.loading = "lazy";
+  mainImage.addEventListener("error", () => {
+    failedImages.add(mainImage.src);
+    mainImage.replaceWith(makePlaceholder(product.name));
+  });
+  mainPhoto.append(mainImage);
+  gallery.append(mainPhoto);
+
+  const thumbnails = document.createElement("div");
+  thumbnails.className = "product-thumbnails";
+  const dots = document.createElement("div");
+  dots.className = "product-gallery-dots";
+  const previous = document.createElement("button");
+  previous.type = "button";
+  previous.className = "gallery-arrow gallery-previous";
+  previous.textContent = "‹";
+  previous.setAttribute("aria-label", "Previous photo");
+  const next = document.createElement("button");
+  next.type = "button";
+  next.className = "gallery-arrow gallery-next";
+  next.textContent = "›";
+  next.setAttribute("aria-label", "Next photo");
+  if (images.length > 1) mainPhoto.append(previous, next);
+
+  const showPhoto = (index) => {
+    if (!images.length) {
+      mainImage.removeAttribute("src");
+      mainImage.hidden = true;
+      if (!mainPhoto.querySelector(".product-image-placeholder")) mainPhoto.append(makePlaceholder(product.name));
+      return;
+    }
+    activeGalleryIndex = (index + images.length) % images.length;
+    const oldPlaceholder = mainPhoto.querySelector(".product-image-placeholder");
+    if (failedImages.has(new URL(images[activeGalleryIndex], window.location.href).href)) {
+      if (!oldPlaceholder) mainPhoto.append(makePlaceholder(product.name));
+      mainImage.remove();
+      return;
+    }
+    if (oldPlaceholder) oldPlaceholder.remove();
+    if (!mainImage.isConnected) mainPhoto.prepend(mainImage);
+    mainImage.hidden = false;
+    mainImage.src = images[activeGalleryIndex];
+    mainImage.alt = `${product.name}, photo ${activeGalleryIndex + 1} of ${images.length}`;
+    thumbnails.querySelectorAll("button").forEach((button, i) => button.setAttribute("aria-pressed", String(i === activeGalleryIndex)));
+    dots.replaceChildren();
+    if (images.length > 1) images.forEach((_, i) => {
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "gallery-dot";
+      dot.setAttribute("aria-label", `Show photo ${i + 1}`);
+      dot.setAttribute("aria-current", String(i === activeGalleryIndex));
+      dot.addEventListener("click", () => showPhoto(i));
+      dots.append(dot);
+    });
+  };
+  images.forEach((url, i) => {
+    const thumb = document.createElement("button");
+    thumb.type = "button";
+    thumb.className = "product-thumbnail";
+    thumb.setAttribute("aria-label", `Show photo ${i + 1}`);
+    thumb.setAttribute("aria-pressed", "false");
+    const thumbImage = document.createElement("img");
+    thumbImage.src = url;
+    thumbImage.alt = `${product.name}, photo ${i + 1} of ${images.length}`;
+    thumbImage.loading = "lazy";
+    thumbImage.addEventListener("error", () => thumbImage.replaceWith(makePlaceholder(product.name)), { once: true });
+    thumb.append(thumbImage);
+    thumb.addEventListener("click", () => showPhoto(i));
+    thumbnails.append(thumb);
+  });
+  previous.addEventListener("click", () => showPhoto(activeGalleryIndex - 1));
+  next.addEventListener("click", () => showPhoto(activeGalleryIndex + 1));
+  let touchStartX = null;
+  mainPhoto.addEventListener("touchstart", (event) => { touchStartX = event.changedTouches[0].clientX; }, { passive: true });
+  mainPhoto.addEventListener("touchend", (event) => {
+    if (touchStartX === null || images.length < 2) return;
+    const distance = event.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(distance) > 40) showPhoto(activeGalleryIndex + (distance < 0 ? 1 : -1));
+    touchStartX = null;
+  }, { passive: true });
+  gallery.append(dots, thumbnails);
+  showPhoto(0);
+
+  const details = document.createElement("div");
+  details.className = "product-view-details";
+  const category = document.createElement("p");
+  category.className = "product-view-category";
+  category.textContent = product.category || "HANDMADE";
+  const title = document.createElement("h2");
+  title.id = "product-view-name";
+  title.textContent = product.name;
+  const price = document.createElement("p");
+  price.className = "product-price product-view-price";
+  const numericPrice = Number(String(product.price || "").replace(/[^\d.]/g, ""));
+  price.textContent = Number.isFinite(numericPrice) && product.price !== "" ? `₹${PRODUCT_CURRENCY.format(numericPrice)}` : product.price;
+  const description = document.createElement("p");
+  description.className = "product-view-description";
+  description.textContent = product.description || "";
+  details.append(category, title, price, description);
+  const order = document.createElement("button");
+  order.type = "button";
+  order.className = "button product-order";
+  order.textContent = "Add to order";
+  order.addEventListener("click", () => {
+    if (!addToOrder(product)) return;
+    order.textContent = "Added ✓";
+    window.setTimeout(() => { order.textContent = "Add to order"; }, 1500);
+  });
+  details.append(order);
+  const singleOrder = document.createElement("a");
+  singleOrder.className = "single-product-order";
+  singleOrder.textContent = "or order just this on WhatsApp";
+  singleOrder.href = makeWhatsAppUrl(`Hi ${CONFIG.shopName}, I'd like to order: ${product.name} (${price.textContent}). Is it available?`);
+  singleOrder.target = "_blank";
+  singleOrder.rel = "noopener noreferrer";
+  if (!singleOrder.href || singleOrder.href === window.location.href) singleOrder.hidden = true;
+  details.append(singleOrder);
+  content.append(gallery, details);
+  dialog.hidden = false;
+  overlay.hidden = false;
+  productViewOpen = true;
+  document.body.classList.add("product-view-open");
+  dialog.focus();
+}
+
+function closeProductView() {
+  if (!productViewOpen) return;
+  productViewOpen = false;
+  document.querySelector("#product-view").hidden = true;
+  document.querySelector("#product-view-overlay").hidden = true;
+  document.body.classList.remove("product-view-open");
+  if (productViewFocusReturn?.isConnected) productViewFocusReturn.focus();
+}
+
+document.querySelector("#product-view-close").addEventListener("click", closeProductView);
+document.querySelector("#product-view-overlay").addEventListener("click", closeProductView);
+document.addEventListener("keydown", (event) => {
+  if (!productViewOpen) return;
+  if (event.key === "Escape") closeProductView();
+  if (event.key === "ArrowLeft") document.querySelector(".gallery-previous")?.click();
+  if (event.key === "ArrowRight") document.querySelector(".gallery-next")?.click();
+});
 
 function renderProducts() {
   const grid = document.querySelector("#product-grid");
@@ -216,10 +407,16 @@ async function startPage() {
   document.querySelector(".hero-text").textContent = CONFIG.heroText;
   fillAboutText();
   fillContactDetails();
+  setupOrderCart();
 
   try {
     const rows = await fetchSheetCsv(CONFIG.googleSheetCsvUrl);
-    products = rows.filter((row) => String(row.available || "").trim().toLowerCase() === "yes" && String(row.name || "").trim()).map((row) => ({ ...row, name: row.name.trim() }));
+    products = rows.filter((row) => String(row.available || "").trim().toLowerCase() === "yes" && String(row.name || "").trim()).map((row) => ({
+      ...row,
+      name: row.name.trim(),
+      images: [row.image, row.image2, row.image3, row.image4].map(getImageUrl).filter(Boolean)
+    }));
+    syncOrderCartWithProducts(products);
     buildFilters();
     renderProducts();
   } catch (_) {

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Thoughtfully handmade crochet pieces from At Little Loops By K.">
   <title>At Little Loops By K</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -67,6 +67,12 @@
     </section>
   </main>
 
+  <div id="product-view-overlay" class="product-view-overlay" hidden></div>
+  <section id="product-view" class="product-view" role="dialog" aria-modal="true" aria-labelledby="product-view-name" hidden tabindex="-1">
+    <button id="product-view-close" class="product-view-close" type="button" aria-label="Close product details">×</button>
+    <div id="product-view-content" class="product-view-content"></div>
+  </section>
+
   <footer id="site-footer">
     <div class="container footer-inner">
       <p class="footer-name"></p>
@@ -76,6 +82,7 @@
 
   <script src="js/config.js"></script>
   <script src="js/sheets.js"></script>
+  <script src="js/cart.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
