@@ -19,6 +19,7 @@
       </a>
       <nav class="site-nav" aria-label="Main navigation">
         <a href="#products">Shop</a>
+        <a href="#reviews" id="reviews-nav-link" hidden>Reviews</a>
         <a href="#about">About</a>
         <a href="#contact">Contact</a>
       </nav>
@@ -53,10 +54,19 @@
       <div id="product-grid" aria-live="polite"></div>
     </section>
 
+    <section id="reviews" class="content-section container" hidden aria-labelledby="reviews-heading">
+      <p class="eyebrow">KIND WORDS</p>
+      <h2 id="reviews-heading">What our customers say</h2>
+      <div id="reviews-list" class="reviews-list"></div>
+    </section>
+
     <section id="about" class="content-section container">
       <p class="eyebrow">OUR STORY</p>
       <h2>A little care in every loop</h2>
-      <div id="about-copy" class="section-intro"></div>
+      <div class="about-layout">
+        <img id="about-image" class="about-image" alt="Handmade crochet by At Little Loops By K" loading="lazy" hidden>
+        <div id="about-copy" class="section-intro"></div>
+      </div>
     </section>
 
     <section id="contact" class="content-section container">

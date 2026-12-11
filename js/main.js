@@ -68,9 +68,46 @@ function fillAboutText() {
   });
 }
 
+function fillAboutImage() {
+  const image = document.querySelector("#about-image");
+  const imageUrl = getImageUrl(CONFIG.aboutImage);
+  image.hidden = !imageUrl;
+  if (!imageUrl) return;
+  image.src = imageUrl;
+  image.addEventListener("error", () => image.remove(), { once: true });
+}
+
+function renderReviews(rows) {
+  const section = document.querySelector("#reviews");
+  const list = document.querySelector("#reviews-list");
+  const reviews = rows.filter((row) => String(row.show || "").trim().toLowerCase() === "yes" && String(row.review || "").trim());
+  if (!reviews.length) return;
+
+  reviews.forEach((review) => {
+    const card = document.createElement("article");
+    card.className = "review-card";
+    const text = document.createElement("p");
+    text.className = "review-text";
+    text.textContent = review.review.trim();
+    const name = document.createElement("p");
+    name.className = "review-name";
+    name.textContent = `${String(review.name || "Customer").trim()}${review.city ? `, ${review.city.trim()}` : ""}`;
+    card.append(text, name);
+    if (String(review.product || "").trim()) {
+      const product = document.createElement("p");
+      product.className = "review-product";
+      product.textContent = `Bought: ${review.product.trim()}`;
+      card.append(product);
+    }
+    list.append(card);
+  });
+  section.hidden = false;
+  document.querySelector("#reviews-nav-link").hidden = false;
+}
+
 function applySettings(rows) {
-  const allowed = ["tagline", "herotext", "abouttext", "phone", "whatsappnumber", "delivery", "customorders", "instagram"];
-  const configNames = { herotext: "heroText", abouttext: "aboutText", whatsappnumber: "whatsappNumber", customorders: "customOrders" };
+  const allowed = ["tagline", "herotext", "abouttext", "aboutimage", "phone", "whatsappnumber", "delivery", "customorders", "instagram"];
+  const configNames = { herotext: "heroText", abouttext: "aboutText", aboutimage: "aboutImage", whatsappnumber: "whatsappNumber", customorders: "customOrders" };
   rows.forEach((row) => {
     const key = String(row.key || "").trim().toLowerCase();
     const value = String(row.value || "").trim();
@@ -406,8 +443,18 @@ async function startPage() {
   document.querySelector("#hero-heading").textContent = CONFIG.tagline;
   document.querySelector(".hero-text").textContent = CONFIG.heroText;
   fillAboutText();
+  fillAboutImage();
   fillContactDetails();
   setupOrderCart();
+
+  // Reviews are optional; keep the whole section hidden if the tab is unavailable.
+  if (CONFIG.reviewsSheetCsvUrl) {
+    try {
+      renderReviews(await fetchSheetCsv(CONFIG.reviewsSheetCsvUrl));
+    } catch (_) {
+      // Reviews are hidden when the published tab cannot be loaded.
+    }
+  }
 
   try {
     const rows = await fetchSheetCsv(CONFIG.googleSheetCsvUrl);
