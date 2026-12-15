@@ -222,13 +222,41 @@ function renderReviews(rows) {
 }
 
 function applySettings(rows) {
-  const allowed = ["tagline", "herotext", "abouttext", "aboutimage", "phone", "whatsappnumber", "delivery", "customorders", "instagram", "madetoordernote", "makingtime", "announcement"];
-  const configNames = { herotext: "heroText", abouttext: "aboutText", aboutimage: "aboutImage", whatsappnumber: "whatsappNumber", customorders: "customOrders", madetoordernote: "madeToOrderNote", makingtime: "makingTime" };
+  const allowed = ["tagline", "herotext", "abouttext", "aboutimage", "heroimage", "bannerimage", "bannertext", "phone", "whatsappnumber", "delivery", "customorders", "instagram", "madetoordernote", "makingtime", "announcement"];
+  const configNames = { herotext: "heroText", abouttext: "aboutText", aboutimage: "aboutImage", heroimage: "heroImage", bannerimage: "bannerImage", bannertext: "bannerText", whatsappnumber: "whatsappNumber", customorders: "customOrders", madetoordernote: "madeToOrderNote", makingtime: "makingTime" };
   rows.forEach((row) => {
     const key = String(row.key || "").trim().toLowerCase();
     const value = String(row.value || "").trim();
     if (allowed.includes(key) && value) CONFIG[configNames[key] || key] = value;
   });
+}
+
+function fillHeroImage() {
+  const image = document.querySelector("#hero-image");
+  const fallback = document.querySelector(".hero-logo-fallback");
+  const url = getImageUrl(CONFIG.heroImage);
+  if (!url) return;
+  image.src = url;
+  image.hidden = false;
+  image.addEventListener("load", () => { fallback.hidden = true; }, { once: true });
+  image.addEventListener("error", () => { image.hidden = true; fallback.hidden = false; }, { once: true });
+}
+
+function fillStoryBanner() {
+  const section = document.querySelector("#story");
+  const text = String(CONFIG.bannerText || "").trim();
+  if (!text) return;
+  const image = document.querySelector("#story-image");
+  section.hidden = false;
+  document.querySelector("#story-text").textContent = text;
+  const url = getImageUrl(CONFIG.bannerImage);
+  if (url) {
+    image.src = url;
+    image.hidden = false;
+    section.classList.add("has-image");
+    image.addEventListener("error", () => { image.hidden = true; section.classList.remove("has-image"); }, { once: true });
+  }
+  observeRevealItems(section);
 }
 
 function getImageUrl(value) {
@@ -573,6 +601,49 @@ function buildFilters() {
   });
 }
 
+function renderCategories() {
+  const section = document.querySelector("#categories");
+  const tiles = document.querySelector("#category-tiles");
+  tiles.replaceChildren();
+  const categories = [...new Set(products.map((product) => product.category).filter(Boolean))];
+  if (categories.length < 2) { section.hidden = true; return; }
+  section.hidden = false;
+  categories.forEach((category) => {
+    const items = products.filter((product) => product.category === category);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "category-tile reveal";
+    button.setAttribute("aria-label", `Shop ${category}, ${items.length} ${items.length === 1 ? "item" : "items"}`);
+    const url = items[0]?.images?.[0];
+    if (url) {
+      const image = document.createElement("img");
+      image.src = url; image.alt = ""; image.loading = "lazy";
+      image.addEventListener("error", () => image.replaceWith(makePlaceholder(category)), { once: true });
+      button.append(image);
+    } else button.append(makePlaceholder(category));
+    const shade = document.createElement("span"); shade.className = "category-tile-shade"; shade.setAttribute("aria-hidden", "true");
+    const title = document.createElement("span"); title.className = "category-tile-name"; title.textContent = category;
+    const count = document.createElement("span"); count.className = "category-tile-count"; count.textContent = `${items.length} ${items.length === 1 ? "piece" : "pieces"}`;
+    button.append(shade, title, count);
+    button.addEventListener("click", () => {
+      selectedCategory = category; buildFilters(); renderProducts();
+      document.querySelector("#products").scrollIntoView({ behavior: document.documentElement.classList.contains("motion-enabled") ? "smooth" : "auto" });
+    });
+    tiles.append(button);
+  });
+  observeRevealItems(section);
+}
+
+function renderFavourites() {
+  const section = document.querySelector("#favourites");
+  const grid = document.querySelector("#favourites-grid");
+  grid.replaceChildren();
+  const favourites = products.filter((product) => String(product.featured || "").trim().toLowerCase() === "yes").slice(0, 4);
+  section.hidden = !favourites.length;
+  favourites.forEach((product) => grid.append(makeProductCard(product)));
+  if (favourites.length) observeRevealItems(section);
+}
+
 function showProductError() {
   const grid = document.querySelector("#product-grid");
   grid.className = "product-message";
@@ -606,6 +677,8 @@ async function startPage() {
 
   document.querySelector("#hero-heading").textContent = CONFIG.tagline;
   document.querySelector(".hero-text").textContent = CONFIG.heroText;
+  fillHeroImage();
+  fillStoryBanner();
   setupHeaderAndMenu();
   fillMakingNote();
   startHeroEntrance();
@@ -635,6 +708,8 @@ async function startPage() {
     syncOrderCartWithProducts(products);
     buildFilters();
     renderProducts();
+    renderCategories();
+    renderFavourites();
   } catch (_) {
     showProductError();
   }
@@ -646,7 +721,7 @@ async function startPage() {
       const target = document.querySelector(link.getAttribute("href"));
       if (!target) return;
       event.preventDefault();
-      target.scrollIntoView({ behavior: "smooth" });
+      target.scrollIntoView({ behavior: document.documentElement.classList.contains("motion-enabled") ? "smooth" : "auto" });
     });
   });
 }

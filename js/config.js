@@ -13,6 +13,9 @@ const CONFIG = {
   instagram: "https://www.instagram.com/littleloopsbyk?avpt=ZDNlZDc0MzIxNw==",
   aboutText: "At Little Loops By K is a small crochet business creating considered, handmade pieces with care. Each one is made slowly by hand, bringing warmth and a personal touch to everyday moments.",
   aboutImage: "", // Optional photo shown beside the About text.
+  heroImage: "", // Optional hero photo; the logo remains as a fallback.
+  bannerImage: "", // Optional background photo for the story banner.
+  bannerText: "", // Optional short story or brand message for the banner.
   googleSheetCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQMgVpJUNhWuaWPr2sJ5Dc8vtGcWkpvhbjWi98kGaKyaGJNMSMqWXXap83vyanoEa59PnTfUnq_kV52/pub?gid=1681737158&single=true&output=csv", // Published CSV link for the products tab.
   settingsSheetCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQMgVpJUNhWuaWPr2sJ5Dc8vtGcWkpvhbjWi98kGaKyaGJNMSMqWXXap83vyanoEa59PnTfUnq_kV52/pub?gid=1111714481&single=true&output=csv", // Published CSV link of the "settings" tab.
   reviewsSheetCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQMgVpJUNhWuaWPr2sJ5Dc8vtGcWkpvhbjWi98kGaKyaGJNMSMqWXXap83vyanoEa59PnTfUnq_kV52/pub?gid=1515328600&single=true&output=csv" // Published CSV link of the "reviews" tab.

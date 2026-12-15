@@ -7,7 +7,7 @@
   <title>At Little Loops By K</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Jost:wght@400;500&family=Parisienne&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -43,6 +43,7 @@
       <div class="hero-copy">
         <p class="eyebrow">HANDMADE WITH LOVE</p>
         <h1 id="hero-heading"></h1>
+        <p class="hero-signature">by K</p>
         <svg class="signature-thread" viewBox="0 0 220 24" aria-hidden="true" focusable="false">
           <path d="M2 15 C28 15 34 8 53 12 C67 15 72 18 83 15 C94 12 93 5 103 5 C113 5 114 18 104 18 C96 18 94 10 102 7 C115 2 122 15 137 15 C157 15 174 15 218 15" />
         </svg>
@@ -53,9 +54,19 @@
         </div>
       </div>
       <div class="hero-art">
-        <!-- This image can later be replaced with a photo of a crochet piece. -->
-        <div class="logo-ring"><img src="images/logo.jpg" alt="At Little Loops By K handmade with love"></div>
+        <div class="hero-arch">
+          <img id="hero-image" alt="Handmade crochet by At Little Loops By K" hidden>
+          <div class="hero-logo-fallback"><img src="images/logo.jpg" alt="At Little Loops By K logo"></div>
+        </div>
       </div>
+    </section>
+
+    <section id="categories" class="content-section category-section" hidden aria-labelledby="categories-heading">
+      <div class="container"><p class="eyebrow">BROWSE</p><h2 id="categories-heading" class="reveal">Shop by category</h2><div id="category-tiles" class="category-tiles"></div></div>
+    </section>
+
+    <section id="favourites" class="content-section container" hidden aria-labelledby="favourites-heading">
+      <p class="eyebrow">FAVOURITES</p><h2 id="favourites-heading" class="reveal">Most loved pieces</h2><div id="favourites-grid" class="product-grid"></div>
     </section>
 
     <section id="products" class="content-section container">
@@ -68,6 +79,21 @@
         <label class="search-label">Search the collection <input id="product-search" type="search" placeholder="Search products"></label>
       </div>
       <div id="product-grid" aria-live="polite"></div>
+    </section>
+
+    <section id="story" class="story-banner" hidden aria-label="Our story">
+      <img id="story-image" alt="" loading="lazy" hidden><div class="story-shade" aria-hidden="true"></div><p id="story-text" class="reveal"></p>
+    </section>
+
+    <section id="how-it-works" class="content-section how-section" aria-labelledby="how-heading">
+      <div class="container"><p class="eyebrow">HOW IT WORKS</p><h2 id="how-heading" class="reveal">Made just for you</h2>
+        <div class="steps-grid">
+          <article class="step-card reveal"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8h22v19H5zM10 5v6m12-6v6M5 14h22M10 19h4m4 0h4m-12 4h4"/></svg><span class="step-number">01</span><h3>Choose</h3><p>Pick what you love from the collection.</p></article>
+          <article class="step-card reveal"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 6h22v17H15l-7 5v-5H5zM10 12h12m-12 5h8"/></svg><span class="step-number">02</span><h3>Message us</h3><p>Send your order on WhatsApp with any colour or size wishes.</p></article>
+          <article class="step-card reveal"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4c-5 0-9 4-9 9v10a5 5 0 0 0 5 5h8a5 5 0 0 0 5-5V13c0-5-4-9-9-9zm-4 11h8m-8 5h8m-8 5h5"/></svg><span class="step-number">03</span><h3>We handcraft it</h3><p>Every piece is crocheted by hand, just for you.</p></article>
+          <article class="step-card reveal"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 10h15v14H4zM19 15h5l4 5v4h-9zM8 24a2.5 2.5 0 1 0 5 0m9 0a2.5 2.5 0 1 0 5 0M8 14h7m-7 4h5"/></svg><span class="step-number">04</span><h3>Delivered to you</h3><p>Packed with care and shipped to your door.</p></article>
+        </div>
+      </div>
     </section>
 
     <section id="reviews" class="content-section container" hidden aria-labelledby="reviews-heading">
