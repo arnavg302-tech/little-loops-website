@@ -3,8 +3,8 @@ const CONFIG = {
   shopName: "At Little Loops By K", // The name shown in the page title and header.
   tagline: "Small comforts, made by hand.", // A brief phrase describing the shop.
   heroText: "Thoughtful crochet pieces, made slowly and carefully to bring a little warmth to your everyday.", // A short welcome for the home page.
-  phone: "8979754115", // Add a phone number customers can call.
-  whatsappNumber: "8979754115", // Add the WhatsApp number with country code; no plus sign or spaces.
+  phone: "918979754115", // Add a phone number customers can call.
+  whatsappNumber: "918979754115", // Add the WhatsApp number with country code; no plus sign or spaces.
   delivery: "All India Delivery",
   customOrders: "Custom orders are welcome! Please contact us for more information.",
   madeToOrderNote: "",

@@ -133,16 +133,18 @@ function removeOrderItem(name) {
 }
 
 function sendOrderWhatsApp() {
-  const lines = ["Hi At Little Loops By K, I'd like to order:"];
-  orderCart.forEach((item, index) => lines.push(`${index + 1}. ${item.name} × ${item.qty} = ${formatCartPrice(item.price * item.qty)}`));
-  lines.push(`Total: ${formatCartPrice(cartTotal())}`);
-  lines.push("(Made on request, please confirm the making time and delivery.)");
+  const sections = ["*New Order | At Little Loops By K*"];
+  const items = orderCart.map((item, index) => `${index + 1}. ${item.name} \u00d7 ${item.qty} \u2014 ${formatCartPrice(item.price * item.qty)}`);
+  if (items.length) sections.push(items.join("\n"));
+  sections.push(`*Total: ${formatCartPrice(cartTotal())}*`);
   const name = document.querySelector("#order-name").value.trim();
   const note = document.querySelector("#order-note").value.trim();
-  if (name) lines.push(`Name: ${name}`);
-  if (note) lines.push(`Note: ${note}`);
+  const details = [];
+  if (name) details.push(`Name: ${name}`);
+  if (note) details.push(`Note: ${note}`);
+  if (details.length) sections.push(details.join("\n"));
   const number = String(CONFIG.whatsappNumber || "").replace(/[^\d]/g, "");
-  if (number) window.open(`https://wa.me/${number}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener,noreferrer");
+  if (number) window.open(`https://wa.me/${number}?text=${encodeURIComponent(sections.join("\n\n"))}`, "_blank", "noopener,noreferrer");
 }
 
 function renderOrderPanel() {
