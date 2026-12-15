@@ -7,10 +7,13 @@ const CONFIG = {
   whatsappNumber: "8979754115", // Add the WhatsApp number with country code; no plus sign or spaces.
   delivery: "All India Delivery",
   customOrders: "Custom orders are welcome! Please contact us for more information.",
+  madeToOrderNote: "",
+  makingTime: "",
+  announcement: "",
   instagram: "https://www.instagram.com/littleloopsbyk?avpt=ZDNlZDc0MzIxNw==",
   aboutText: "At Little Loops By K is a small crochet business creating considered, handmade pieces with care. Each one is made slowly by hand, bringing warmth and a personal touch to everyday moments.",
   aboutImage: "", // Optional photo shown beside the About text.
-  googleSheetCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRDd-X0wFMj0pK-VdZGpTH8B6-MEqv4h96JHCkBEV-2dor6M2DKXQXM3NsPurnaTp11QvztjWbe8Mw-/pub?gid=0&single=true&output=csv", // Published CSV link for the products tab.
-  settingsSheetCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRDd-X0wFMj0pK-VdZGpTH8B6-MEqv4h96JHCkBEV-2dor6M2DKXQXM3NsPurnaTp11QvztjWbe8Mw-/pub?gid=1955638076&single=true&output=csv", // Published CSV link of the "settings" tab.
-  reviewsSheetCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRDd-X0wFMj0pK-VdZGpTH8B6-MEqv4h96JHCkBEV-2dor6M2DKXQXM3NsPurnaTp11QvztjWbe8Mw-/pub?gid=1789161134&single=true&output=csv" // Published CSV link of the "reviews" tab.
+  googleSheetCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQMgVpJUNhWuaWPr2sJ5Dc8vtGcWkpvhbjWi98kGaKyaGJNMSMqWXXap83vyanoEa59PnTfUnq_kV52/pub?gid=1681737158&single=true&output=csv", // Published CSV link for the products tab.
+  settingsSheetCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQMgVpJUNhWuaWPr2sJ5Dc8vtGcWkpvhbjWi98kGaKyaGJNMSMqWXXap83vyanoEa59PnTfUnq_kV52/pub?gid=1111714481&single=true&output=csv", // Published CSV link of the "settings" tab.
+  reviewsSheetCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQMgVpJUNhWuaWPr2sJ5Dc8vtGcWkpvhbjWi98kGaKyaGJNMSMqWXXap83vyanoEa59PnTfUnq_kV52/pub?gid=1515328600&single=true&output=csv" // Published CSV link of the "reviews" tab.
 };

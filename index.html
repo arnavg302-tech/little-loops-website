@@ -11,26 +11,41 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <div id="announcement-strip" class="announcement-strip" hidden></div>
   <header id="site-header">
     <div class="container header-inner">
+      <button id="menu-open" class="menu-open" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+      </button>
       <a class="brand" href="#top" aria-label="At Little Loops By K home">
         <img class="brand-logo" src="images/logo.jpg" alt="At Little Loops By K logo">
         <span class="brand-name">At Little Loops By K</span>
       </a>
-      <nav class="site-nav" aria-label="Main navigation">
-        <a href="#products">Shop</a>
-        <a href="#reviews" id="reviews-nav-link" hidden>Reviews</a>
-        <a href="#about">About</a>
-        <a href="#contact">Contact</a>
-      </nav>
+      <a id="header-message" class="header-message" target="_blank" rel="noopener noreferrer">Message us</a>
     </div>
   </header>
+
+  <div id="menu-overlay" class="menu-overlay" hidden></div>
+  <aside id="site-menu" class="site-menu" aria-label="Shop menu" aria-hidden="true" inert>
+    <button id="menu-close" class="menu-close" type="button" aria-label="Close menu">×</button>
+    <div class="menu-brand"><img src="images/logo.jpg" alt=""><span class="menu-brand-name">At Little Loops By K</span><span class="menu-brand-label">HANDMADE ON REQUEST</span></div>
+    <nav class="menu-links" aria-label="Main navigation">
+      <a href="#products"><span>Shop</span><small>Browse our handmade pieces</small></a>
+      <a href="#reviews" id="menu-reviews-link" hidden><span>Reviews</span><small>Kind words from customers</small></a>
+      <a href="#about"><span>About</span><small>The story behind the loops</small></a>
+      <a href="#contact"><span>Contact</span><small>Say hello or ask for a custom piece</small></a>
+    </nav>
+    <div class="menu-bottom"><a id="menu-whatsapp" class="menu-message" target="_blank" rel="noopener noreferrer">Message us on WhatsApp</a><a id="menu-instagram" class="menu-instagram" target="_blank" rel="noopener noreferrer" hidden>Follow us on Instagram</a><p>Handmade with love</p></div>
+  </aside>
 
   <main id="top">
     <section class="hero container" aria-labelledby="hero-heading">
       <div class="hero-copy">
         <p class="eyebrow">HANDMADE WITH LOVE</p>
         <h1 id="hero-heading"></h1>
+        <svg class="signature-thread" viewBox="0 0 220 24" aria-hidden="true" focusable="false">
+          <path d="M2 15 C28 15 34 8 53 12 C67 15 72 18 83 15 C94 12 93 5 103 5 C113 5 114 18 104 18 C96 18 94 10 102 7 C115 2 122 15 137 15 C157 15 174 15 218 15" />
+        </svg>
         <p class="hero-text"></p>
         <div class="hero-actions">
           <a class="button" href="#products">See the collection</a>
@@ -45,8 +60,9 @@
 
     <section id="products" class="content-section container">
       <p class="eyebrow">THE COLLECTION</p>
-      <h2>Made to be treasured</h2>
+      <h2 class="reveal">Made to be treasured</h2>
       <p class="section-intro">Explore handmade crochet pieces, thoughtfully made one stitch at a time.</p>
+      <div id="making-note" class="making-note" hidden></div>
       <div class="catalogue-tools">
         <div id="category-filters" class="category-filters" aria-label="Filter products by category"></div>
         <label class="search-label">Search the collection <input id="product-search" type="search" placeholder="Search products"></label>
@@ -56,13 +72,13 @@
 
     <section id="reviews" class="content-section container" hidden aria-labelledby="reviews-heading">
       <p class="eyebrow">KIND WORDS</p>
-      <h2 id="reviews-heading">What our customers say</h2>
+      <h2 id="reviews-heading" class="reveal">What our customers say</h2>
       <div id="reviews-list" class="reviews-list"></div>
     </section>
 
     <section id="about" class="content-section container">
       <p class="eyebrow">OUR STORY</p>
-      <h2>A little care in every loop</h2>
+      <h2 class="reveal">A little care in every loop</h2>
       <div class="about-layout">
         <img id="about-image" class="about-image" alt="Handmade crochet by At Little Loops By K" loading="lazy" hidden>
         <div id="about-copy" class="section-intro"></div>

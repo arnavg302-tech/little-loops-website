@@ -2,6 +2,40 @@ const PRODUCT_CURRENCY = new Intl.NumberFormat("en-IN", { maximumFractionDigits:
 let products = [];
 let selectedCategory = "All";
 
+// Reveal elements only when the browser supports observing the viewport.
+let revealObserver = null;
+if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  document.documentElement.classList.add("motion-enabled");
+  revealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-visible");
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.12, rootMargin: "0px 0px -24px 0px" });
+}
+
+function observeRevealItems(root = document) {
+  if (!revealObserver) return;
+  const items = [...root.querySelectorAll(".reveal, .content-section h2, .product-card, .review-card")];
+  [".product-card", ".review-card"].forEach((selector) => {
+    const cards = items.filter((item) => item.matches(selector));
+    const grid = cards[0]?.parentElement;
+    const columns = grid ? Math.max(1, getComputedStyle(grid).gridTemplateColumns.split(" ").length) : 1;
+    cards.forEach((card, index) => card.style.setProperty("--reveal-delay", `${Math.min(index % columns, 5) * 60}ms`));
+  });
+  items.forEach((item) => {
+    if (item.classList.contains("is-visible")) return;
+    item.classList.add("reveal");
+    revealObserver.observe(item);
+  });
+}
+
+function startHeroEntrance() {
+  if (!document.documentElement.classList.contains("motion-enabled")) return;
+  document.querySelector(".hero-copy").classList.add("hero-entrance");
+}
+
 function cleanPhoneNumber(value) {
   return String(value || "").replace(/[^\d]/g, "");
 }
@@ -58,14 +92,93 @@ function fillContactDetails() {
   setWhatsAppLinks();
 }
 
+function setupHeaderAndMenu() {
+  const announcement = document.querySelector("#announcement-strip");
+  announcement.textContent = CONFIG.announcement || "";
+  announcement.hidden = !CONFIG.announcement;
+  const headerMessage = document.querySelector("#header-message");
+  headerMessage.href = makeWhatsAppUrl("Hi At Little Loops By K, I have a question.");
+  if (!headerMessage.href || headerMessage.href === window.location.href) headerMessage.hidden = true;
+  const menuMessage = document.querySelector("#menu-whatsapp");
+  menuMessage.href = makeWhatsAppUrl("Hi At Little Loops By K, I have a question.");
+  if (!menuMessage.href || menuMessage.href === window.location.href) menuMessage.hidden = true;
+  const instagram = document.querySelector("#menu-instagram");
+  if (CONFIG.instagram) {
+    instagram.href = /^https?:\/\//i.test(CONFIG.instagram) ? CONFIG.instagram : `https://instagram.com/${CONFIG.instagram.replace(/^@/, "")}`;
+    instagram.hidden = false;
+  }
+
+  const trigger = document.querySelector("#menu-open");
+  const panel = document.querySelector("#site-menu");
+  const overlay = document.querySelector("#menu-overlay");
+  const closeButton = document.querySelector("#menu-close");
+  let menuOpen = false;
+  const closeMenu = (restoreFocus = true) => {
+    if (!menuOpen) return;
+    menuOpen = false;
+    panel.classList.remove("is-open");
+    overlay.classList.remove("is-open");
+    panel.setAttribute("aria-hidden", "true");
+    panel.inert = true;
+    trigger.setAttribute("aria-expanded", "false");
+    document.body.classList.remove("menu-open");
+    window.setTimeout(() => { if (!menuOpen) overlay.hidden = true; }, 300);
+    if (restoreFocus) trigger.focus();
+  };
+  const openMenu = () => {
+    if (menuOpen) return;
+    menuOpen = true;
+    overlay.hidden = false;
+    panel.inert = false;
+    panel.setAttribute("aria-hidden", "false");
+    trigger.setAttribute("aria-expanded", "true");
+    document.body.classList.add("menu-open");
+    requestAnimationFrame(() => { panel.classList.add("is-open"); overlay.classList.add("is-open"); });
+    closeButton.focus();
+  };
+  trigger.addEventListener("click", openMenu);
+  closeButton.addEventListener("click", () => closeMenu());
+  overlay.addEventListener("click", () => closeMenu());
+  panel.querySelectorAll(".menu-links a").forEach((link) => link.addEventListener("click", (event) => {
+    const target = document.querySelector(link.getAttribute("href"));
+    if (!target) return;
+    event.preventDefault();
+    closeMenu();
+    window.setTimeout(() => target.scrollIntoView({ behavior: document.documentElement.classList.contains("motion-enabled") ? "smooth" : "auto" }), 0);
+  }));
+  document.addEventListener("keydown", (event) => {
+    if (!menuOpen) return;
+    if (event.key === "Escape") { closeMenu(); return; }
+    if (event.key !== "Tab") return;
+    const focusable = [...panel.querySelectorAll('a[href]:not([hidden]), button:not([disabled]):not([hidden])')].filter((item) => item.offsetParent !== null);
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  });
+}
+
+function fillMakingNote() {
+  const box = document.querySelector("#making-note");
+  box.replaceChildren();
+  [CONFIG.madeToOrderNote, CONFIG.makingTime].filter(Boolean).forEach((text) => {
+    const line = document.createElement("p");
+    line.textContent = text;
+    box.append(line);
+  });
+  box.hidden = box.childElementCount === 0;
+}
+
 function fillAboutText() {
   const about = document.querySelector("#about-copy");
+  about.classList.add("reveal");
   about.replaceChildren();
   String(CONFIG.aboutText || "").split(/\r?\n/).map((line) => line.trim()).filter(Boolean).forEach((line) => {
     const paragraph = document.createElement("p");
     paragraph.textContent = line;
     about.append(paragraph);
   });
+  observeRevealItems(about);
 }
 
 function fillAboutImage() {
@@ -74,6 +187,8 @@ function fillAboutImage() {
   image.hidden = !imageUrl;
   if (!imageUrl) return;
   image.src = imageUrl;
+  image.classList.add("reveal");
+  observeRevealItems(image.parentElement);
   image.addEventListener("error", () => image.remove(), { once: true });
 }
 
@@ -102,12 +217,13 @@ function renderReviews(rows) {
     list.append(card);
   });
   section.hidden = false;
-  document.querySelector("#reviews-nav-link").hidden = false;
+  document.querySelector("#menu-reviews-link").hidden = false;
+  observeRevealItems(section);
 }
 
 function applySettings(rows) {
-  const allowed = ["tagline", "herotext", "abouttext", "aboutimage", "phone", "whatsappnumber", "delivery", "customorders", "instagram"];
-  const configNames = { herotext: "heroText", abouttext: "aboutText", aboutimage: "aboutImage", whatsappnumber: "whatsappNumber", customorders: "customOrders" };
+  const allowed = ["tagline", "herotext", "abouttext", "aboutimage", "phone", "whatsappnumber", "delivery", "customorders", "instagram", "madetoordernote", "makingtime", "announcement"];
+  const configNames = { herotext: "heroText", abouttext: "aboutText", aboutimage: "aboutImage", whatsappnumber: "whatsappNumber", customorders: "customOrders", madetoordernote: "madeToOrderNote", makingtime: "makingTime" };
   rows.forEach((row) => {
     const key = String(row.key || "").trim().toLowerCase();
     const value = String(row.value || "").trim();
@@ -182,6 +298,7 @@ function makeProductCard(product) {
   const numericPrice = Number(String(product.price || "").replace(/[₹,\s]/g, ""));
   price.textContent = Number.isFinite(numericPrice) && product.price !== "" ? `₹${PRODUCT_CURRENCY.format(numericPrice)}` : product.price;
   body.append(name, price);
+  addMadeOnRequestBadge(body, product);
   if (product.description) {
     const description = document.createElement("p");
     description.className = "product-description";
@@ -195,26 +312,53 @@ function makeProductCard(product) {
   order.addEventListener("click", () => {
     if (!addToOrder(product)) return;
     order.textContent = "Added ✓";
+    order.classList.remove("added-feedback");
+    void order.offsetWidth;
+    order.classList.add("added-feedback");
     window.setTimeout(() => { order.textContent = "Add to order"; }, 1500);
   });
   body.append(order);
   const singleOrder = document.createElement("a");
   singleOrder.className = "single-product-order";
-  singleOrder.textContent = "or order just this on WhatsApp";
-  singleOrder.href = makeWhatsAppUrl(`Hi ${CONFIG.shopName}, I'd like to order: ${product.name} (${price.textContent}). Is it available?`);
+  singleOrder.textContent = "or ask about just this on WhatsApp";
+  singleOrder.href = singleProductWhatsAppUrl(product, price.textContent);
   singleOrder.target = "_blank";
   singleOrder.rel = "noopener noreferrer";
   if (!singleOrder.href || singleOrder.href === window.location.href) singleOrder.hidden = true;
   body.append(singleOrder);
   card.append(body);
+  observeRevealItems(card.parentElement || document);
   return card;
+}
+
+function productMakingTime(product) { return String(product.makingtime || CONFIG.makingTime || "").trim(); }
+function addMadeOnRequestBadge(parent, product) {
+  const badge = document.createElement("div");
+  badge.className = "made-on-request";
+  const label = document.createElement("span");
+  label.textContent = "MADE ON REQUEST";
+  badge.append(label);
+  const time = productMakingTime(product);
+  if (time) {
+    const detail = document.createElement("span");
+    detail.textContent = time;
+    badge.append(detail);
+  }
+  parent.append(badge);
+}
+function singleProductWhatsAppUrl(product, price) {
+  const numericPrice = Number(String(product.price || "").replace(/[^\d.]/g, ""));
+  const shownPrice = Number.isFinite(numericPrice) ? `₹${PRODUCT_CURRENCY.format(numericPrice)}` : price;
+  return makeWhatsAppUrl(`Hi At Little Loops By K, I'd like to order: ${product.name} (${shownPrice}). How long will it take to make?`);
 }
 
 let productViewOpen = false;
 let productViewFocusReturn = null;
 let activeGalleryIndex = 0;
+let productViewCloseTimer = null;
 
 function openProductView(product, trigger) {
+  window.clearTimeout(productViewCloseTimer);
   const dialog = document.querySelector("#product-view");
   const overlay = document.querySelector("#product-view-overlay");
   const content = document.querySelector("#product-view-content");
@@ -328,7 +472,9 @@ function openProductView(product, trigger) {
   const description = document.createElement("p");
   description.className = "product-view-description";
   description.textContent = product.description || "";
-  details.append(category, title, price, description);
+  details.append(category, title, price);
+  addMadeOnRequestBadge(details, product);
+  details.append(description);
   const order = document.createElement("button");
   order.type = "button";
   order.className = "button product-order";
@@ -336,13 +482,16 @@ function openProductView(product, trigger) {
   order.addEventListener("click", () => {
     if (!addToOrder(product)) return;
     order.textContent = "Added ✓";
+    order.classList.remove("added-feedback");
+    void order.offsetWidth;
+    order.classList.add("added-feedback");
     window.setTimeout(() => { order.textContent = "Add to order"; }, 1500);
   });
   details.append(order);
   const singleOrder = document.createElement("a");
   singleOrder.className = "single-product-order";
-  singleOrder.textContent = "or order just this on WhatsApp";
-  singleOrder.href = makeWhatsAppUrl(`Hi ${CONFIG.shopName}, I'd like to order: ${product.name} (${price.textContent}). Is it available?`);
+  singleOrder.textContent = "or ask about just this on WhatsApp";
+  singleOrder.href = singleProductWhatsAppUrl(product, price.textContent);
   singleOrder.target = "_blank";
   singleOrder.rel = "noopener noreferrer";
   if (!singleOrder.href || singleOrder.href === window.location.href) singleOrder.hidden = true;
@@ -350,6 +499,14 @@ function openProductView(product, trigger) {
   content.append(gallery, details);
   dialog.hidden = false;
   overlay.hidden = false;
+  dialog.classList.remove("is-closing");
+  overlay.classList.remove("is-closing");
+  if (document.documentElement.classList.contains("motion-enabled")) {
+    dialog.classList.add("is-entering");
+    overlay.classList.add("is-entering");
+    requestAnimationFrame(() => requestAnimationFrame(() => dialog.classList.remove("is-entering")));
+    requestAnimationFrame(() => requestAnimationFrame(() => overlay.classList.remove("is-entering")));
+  }
   productViewOpen = true;
   document.body.classList.add("product-view-open");
   dialog.focus();
@@ -358,8 +515,13 @@ function openProductView(product, trigger) {
 function closeProductView() {
   if (!productViewOpen) return;
   productViewOpen = false;
-  document.querySelector("#product-view").hidden = true;
-  document.querySelector("#product-view-overlay").hidden = true;
+  const dialog = document.querySelector("#product-view");
+  const overlay = document.querySelector("#product-view-overlay");
+  if (document.documentElement.classList.contains("motion-enabled")) {
+    dialog.classList.add("is-closing");
+    overlay.classList.add("is-closing");
+    productViewCloseTimer = window.setTimeout(() => { dialog.hidden = true; overlay.hidden = true; }, 300);
+  } else { dialog.hidden = true; overlay.hidden = true; }
   document.body.classList.remove("product-view-open");
   if (productViewFocusReturn?.isConnected) productViewFocusReturn.focus();
 }
@@ -389,6 +551,7 @@ function renderProducts() {
   }
   grid.className = "product-grid";
   matches.forEach((product) => grid.append(makeProductCard(product)));
+  observeRevealItems(grid);
 }
 
 function buildFilters() {
@@ -428,6 +591,7 @@ function showProductError() {
 async function startPage() {
   document.title = CONFIG.shopName;
   document.querySelector(".brand-name").textContent = CONFIG.shopName;
+  document.querySelector(".menu-brand-name").textContent = CONFIG.shopName;
   document.querySelector(".footer-name").textContent = CONFIG.shopName;
   document.querySelector("#product-grid").textContent = "Loading products…";
 
@@ -442,6 +606,10 @@ async function startPage() {
 
   document.querySelector("#hero-heading").textContent = CONFIG.tagline;
   document.querySelector(".hero-text").textContent = CONFIG.heroText;
+  setupHeaderAndMenu();
+  fillMakingNote();
+  startHeroEntrance();
+  observeRevealItems();
   fillAboutText();
   fillAboutImage();
   fillContactDetails();
@@ -461,6 +629,7 @@ async function startPage() {
     products = rows.filter((row) => String(row.available || "").trim().toLowerCase() === "yes" && String(row.name || "").trim()).map((row) => ({
       ...row,
       name: row.name.trim(),
+      makingtime: String(row.makingtime || "").trim(),
       images: [row.image, row.image2, row.image3, row.image4].map(getImageUrl).filter(Boolean)
     }));
     syncOrderCartWithProducts(products);

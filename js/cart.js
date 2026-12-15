@@ -5,6 +5,7 @@ let orderCart = [];
 let orderPanelOpen = false;
 let orderClearPrompt = false;
 let orderFocusReturn = null;
+let orderPanelCloseTimer = null;
 
 function loadOrderCart() {
   try {
@@ -81,10 +82,23 @@ function addToOrder(product) {
 
 function openOrderPanel() {
   if (!orderCart.length) return;
+  window.clearTimeout(orderPanelCloseTimer);
   orderPanelOpen = true;
   orderFocusReturn = document.querySelector(".order-bar-button");
   document.querySelector(".order-overlay").hidden = false;
-  document.querySelector("#order-panel").hidden = false;
+  const overlay = document.querySelector(".order-overlay");
+  const panel = document.querySelector("#order-panel");
+  panel.hidden = false;
+  panel.classList.remove("is-closing");
+  panel.classList.remove("is-entering");
+  overlay.classList.remove("is-closing");
+  overlay.classList.remove("is-entering");
+  if (document.documentElement.classList.contains("motion-enabled")) {
+    panel.classList.add("is-entering");
+    overlay.classList.add("is-entering");
+    requestAnimationFrame(() => requestAnimationFrame(() => panel.classList.remove("is-entering")));
+    requestAnimationFrame(() => requestAnimationFrame(() => overlay.classList.remove("is-entering")));
+  }
   document.body.classList.add("order-panel-open");
   renderOrderPanel();
   document.querySelector("#order-close").focus();
@@ -93,8 +107,13 @@ function openOrderPanel() {
 function closeOrderPanel() {
   if (!orderPanelOpen) return;
   orderPanelOpen = false;
-  document.querySelector(".order-overlay").hidden = true;
-  document.querySelector("#order-panel").hidden = true;
+  const overlay = document.querySelector(".order-overlay");
+  const panel = document.querySelector("#order-panel");
+  if (document.documentElement.classList.contains("motion-enabled")) {
+    overlay.classList.add("is-closing");
+    panel.classList.add("is-closing");
+    orderPanelCloseTimer = window.setTimeout(() => { overlay.hidden = true; panel.hidden = true; }, 300);
+  } else { overlay.hidden = true; panel.hidden = true; }
   document.body.classList.remove("order-panel-open");
   if (orderFocusReturn && !document.querySelector("#order-bar").hidden) orderFocusReturn.focus();
 }
@@ -117,6 +136,7 @@ function sendOrderWhatsApp() {
   const lines = ["Hi At Little Loops By K, I'd like to order:"];
   orderCart.forEach((item, index) => lines.push(`${index + 1}. ${item.name} × ${item.qty} = ${formatCartPrice(item.price * item.qty)}`));
   lines.push(`Total: ${formatCartPrice(cartTotal())}`);
+  lines.push("(Made on request, please confirm the making time and delivery.)");
   const name = document.querySelector("#order-name").value.trim();
   const note = document.querySelector("#order-note").value.trim();
   if (name) lines.push(`Name: ${name}`);
@@ -174,7 +194,7 @@ function renderOrderPanel() {
   const noteLabel = makeCartElement("label", "order-field", "Note (colour, custom request, city)");
   const noteInput = makeCartElement("textarea"); noteInput.id = "order-note"; noteInput.rows = 3; noteInput.value = previousNote;
   noteLabel.append(noteInput);
-  panel.append(nameLabel, noteLabel, makeCartElement("p", "delivery-note", "Delivery charges, if any, will be confirmed on WhatsApp."));
+  panel.append(nameLabel, noteLabel, makeCartElement("p", "delivery-note", "Every item is made on request. Making time and delivery charges will be confirmed on WhatsApp."));
   const send = makeCartElement("button", "send-order-button", "Send order on WhatsApp");
   send.type = "button";
   send.addEventListener("click", sendOrderWhatsApp);
@@ -205,7 +225,15 @@ function refreshOrderCart() {
   const bar = document.querySelector("#order-bar");
   if (!bar) return;
   const count = orderCart.reduce((sum, item) => sum + item.qty, 0);
+  const wasHidden = bar.hidden;
   bar.hidden = count === 0;
+  if (wasHidden && count > 0 && document.documentElement.classList.contains("motion-enabled")) {
+    bar.classList.add("is-entering");
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      bar.classList.remove("is-entering");
+      bar.classList.add("is-visible");
+    }));
+  }
   bar.querySelector(".order-bar-summary").textContent = `Your order · ${count} ${count === 1 ? "item" : "items"} · ${formatCartPrice(cartTotal())}`;
   document.querySelector(".floating-chat").hidden = count > 0;
   document.querySelector(".floating-chat").href = `https://wa.me/${String(CONFIG.whatsappNumber || "").replace(/[^\d]/g, "")}?text=${encodeURIComponent("Hi At Little Loops By K, I have a question.")}`;
