@@ -106,9 +106,10 @@ h1 { max-width: 10ch; font-size: clamp(2.2rem, 4.5vw, 3.4rem); }
 }
 .text-link { color: var(--rose); text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .hero-art { display: grid; place-items: center; }
-.hero-arch { position: relative; width: min(100%, 390px); aspect-ratio: 4 / 5; border-radius: 999px 999px 8px 8px; background: var(--rose-light); }
-.hero-arch::before { position: absolute; z-index: 0; inset: 14px -14px -14px 14px; border: 1px solid var(--rose); border-radius: inherit; content: ""; }
-.hero-arch > img { position: relative; z-index: 1; display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.hero-frame-wrap { position: relative; width: min(100%, 390px); aspect-ratio: 4 / 5; }
+.hero-frame-wrap::before { position: absolute; z-index: 0; inset: 14px -14px -14px 14px; border: 1px solid var(--rose); border-radius: 999px 999px 8px 8px; content: ""; }
+.hero-arch { position: relative; z-index: 1; width: 100%; height: 100%; overflow: hidden; aspect-ratio: 4 / 5; border-radius: 999px 999px 8px 8px; background: var(--rose-light); }
+.hero-arch > img { position: relative; z-index: 1; display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; transform: scale(1.12); transform-origin: top left; }
 .hero-arch > img[hidden] { display: none; }
 .hero-logo-fallback { position: absolute; z-index: 1; inset: 0; display: grid; place-items: center; }
 .hero-logo-fallback[hidden] { display: none; }
@@ -243,9 +244,10 @@ button.product-order { cursor: pointer; font: inherit; font-weight: 500; }
 }
 
 #site-footer { border-top: 1px solid var(--rose); background: var(--ink); color: var(--surface); }
-.footer-inner { min-height: 105px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.5rem; }
+.footer-inner { min-height: 105px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.5rem; }
 .footer-inner p { margin: 0; color: #F6CFCF; font-size: 0.9rem; }
 .footer-name { color: var(--surface) !important; font: 600 1.25rem/1.1 "Cormorant Garamond", Georgia, serif !important; }
+.footer-inner .footer-blessing { flex-basis: 100%; width: 100%; margin-top: 20px; padding-top: 0.8rem; border-top: 1px solid rgb(255 248 238 / 22%); color: var(--rose-light); font: italic 1.25rem/1.2 "Cormorant Garamond", Georgia, serif; letter-spacing: 0.08em; text-align: center; }
 
 .order-bar { position: fixed; z-index: 20; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem max(1rem, calc((100vw - 70rem) / 2)); padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); }
 .order-bar[hidden], .floating-chat[hidden], .order-overlay[hidden], .order-panel[hidden] { display: none; }
@@ -373,11 +375,15 @@ body.menu-open { overflow: hidden; }
   .brand { gap: 0.7rem; }
   .brand-logo { width: 48px; height: 48px; }
   .brand-name { font-size: clamp(1.1rem, 4vw, 1.25rem); }
-  .hero { min-height: auto; grid-template-columns: 1fr; gap: 2.8rem; padding-block: 40px 4rem; }
-  .hero-arch { width: min(76vw, 310px); }
+  .hero { min-height: auto; grid-template-columns: 1fr; gap: 28px; padding-block: 28px 40px; }
+  .hero-frame-wrap { width: min(78vw, 300px); }
+  .hero-frame-wrap::before { inset: 10px -10px -10px 10px; }
+  .hero-art { padding: 10px; }
+  .hero-arch { width: 100%; }
   .logo-ring { width: min(76vw, 310px); }
   .content-section { padding-block: 3rem; }
   .footer-inner { align-items: flex-start; flex-direction: column; justify-content: center; gap: 0.35rem; }
+  .footer-inner .footer-blessing { align-self: stretch; }
   .story-banner { min-height: 240px; }
   .story-banner p { font-size: 1.4rem; }
 }
