@@ -190,6 +190,7 @@ function renderOrderPanel() {
   });
   panel.append(list);
   panel.append(makeCartElement("p", "order-total", `Total: ${formatCartPrice(cartTotal())}`));
+  panel.append(makeCartElement("p", "delivery-charge-note", "Additional delivery charges will be applied."));
   const nameLabel = makeCartElement("label", "order-field", "Your name");
   const nameInput = makeCartElement("input"); nameInput.id = "order-name"; nameInput.type = "text"; nameInput.value = previousName;
   nameLabel.append(nameInput);
@@ -229,6 +230,7 @@ function refreshOrderCart() {
   const count = orderCart.reduce((sum, item) => sum + item.qty, 0);
   const wasHidden = bar.hidden;
   bar.hidden = count === 0;
+  document.body.classList.toggle("has-order-bar", count > 0);
   if (wasHidden && count > 0 && document.documentElement.classList.contains("motion-enabled")) {
     bar.classList.add("is-entering");
     requestAnimationFrame(() => requestAnimationFrame(() => {

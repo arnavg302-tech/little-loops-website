@@ -18,8 +18,8 @@ body {
   font-family: "Jost", system-ui, sans-serif;
   font-size: 1rem;
   line-height: 1.6;
-  padding-bottom: 6rem;
 }
+body.has-order-bar { padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
 a { color: inherit; }
 .container { width: min(100% - 3rem, 70rem); margin-inline: auto; }
 
@@ -243,7 +243,7 @@ button.product-order { cursor: pointer; font: inherit; font-weight: 500; }
   .reviews-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-#site-footer { border-top: 1px solid var(--rose); background: var(--ink); color: var(--surface); }
+#site-footer { position: relative; z-index: 16; border-top: 1px solid var(--rose); background: var(--ink); color: var(--surface); }
 .footer-inner { min-height: 105px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.5rem; }
 .footer-inner p { margin: 0; color: #F6CFCF; font-size: 0.9rem; }
 .footer-name { color: var(--surface) !important; font: 600 1.25rem/1.1 "Cormorant Garamond", Georgia, serif !important; }
@@ -271,6 +271,7 @@ button.product-order { cursor: pointer; font: inherit; font-weight: 500; }
 .order-line-total { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
 .remove-order-item, .clear-order-link { padding: 0; border: 0; background: transparent; color: var(--rose); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .order-total { margin: 1rem 0; text-align: right; font-weight: 600; }
+.delivery-charge-note { margin: -0.65rem 0 1rem; color: var(--muted); font-size: 0.85rem; }
 .order-field { display: grid; gap: 0.3rem; margin-top: 0.75rem; font-size: 0.9rem; }
 .order-field input, .order-field textarea { width: 100%; padding: 0.65rem 0.75rem; border: 1px solid var(--rose-light); border-radius: 7px; background: var(--surface); color: var(--ink); font: inherit; }
 .order-field textarea { resize: vertical; }
