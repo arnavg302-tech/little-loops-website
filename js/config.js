@@ -1,6 +1,6 @@
 // Keep shop details together here so they are easy to find and update.
 const CONFIG = {
-  shopName: "At Little Loops By K", // The name shown in the page title and header.
+  shopName: "Little Loops By K", // The name shown in the page title and header.
   tagline: "Small comforts, made by hand.", // A brief phrase describing the shop.
   heroText: "Thoughtful crochet pieces, made slowly and carefully to bring a little warmth to your everyday.", // A short welcome for the home page.
   phone: "918979754115", // Add a phone number customers can call.
